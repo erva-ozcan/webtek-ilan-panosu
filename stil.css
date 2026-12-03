@@ -34,3 +34,14 @@ button {
 button:hover {
     opacity: 0.85;
 }
+#ilanlar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.ilan-karti {
+    min-height: 120px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
