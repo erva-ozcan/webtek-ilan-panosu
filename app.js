@@ -1,5 +1,5 @@
 
-// app.js: ilanlar.json dosyasını okur ve ilanları kart olarak sayfaya basar.
+// app.js: İlanları yükler, filtreler ve başvurulacaklar listesini yönetir.
 
 const ADRES = "ilanlar.json";
 const $ = (secici) => document.querySelector(secici);
@@ -13,10 +13,21 @@ const ALAN_ADI = {
 
 let ilanlar = [];
 
+// Başvurulacaklar listesini localStorage'dan alır.
+let basvuracaklarim = JSON.parse(
+  localStorage.getItem("basvuracaklarim") || "[]"
+);
+
 // Durum mesajlarını yönetir.
 function durum(tur, mesaj) {
   $("#durum").dataset.durum = tur;
   $("#durum").textContent = mesaj;
+}
+
+// Başvurulacaklar sayacını günceller.
+function sayaciGuncelle() {
+  $("#liste-sayisi").textContent =
+    `Başvuracaklarım: ${basvuracaklarim.length}`;
 }
 
 // İlan kartı oluşturur.
@@ -32,18 +43,26 @@ function kart(ilan) {
   firma.textContent = `${ilan.firma} · ${ilan.sehir}`;
 
   const bilgi = document.createElement("p");
-  bilgi.textContent = `${ALAN_ADI[ilan.alan] ?? ilan.alan} · ` +
+  bilgi.textContent =
+    `${ALAN_ADI[ilan.alan] ?? ilan.alan} · ` +
     `${ilan.tur === "staj" ? "Staj" : "İş"} · son başvuru ${ilan.sonBasvuru}`;
 
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-  li.append(baslik, firma, bilgi, aciklama);
+  // Başvurulacaklar listesi düğmesi.
+  const buton = document.createElement("button");
+  buton.className = "basvur";
+
+  buton.textContent = basvuracaklarim.includes(Number(ilan.id))
+    ? "Listemden çıkar"
+    : "Listeme ekle";
+
+  li.append(baslik, firma, bilgi, aciklama, buton);
 
   return li;
 }
 
-// İlanları ekrana çizer.
 function ciz(liste) {
   $("#ilanlar").replaceChildren(...liste.map(kart));
 
@@ -54,7 +73,7 @@ function ciz(liste) {
   }
 }
 
-// Alan ve arama filtresini birlikte uygular.
+
 function suz() {
   const alan = $("#alan").value;
   const arama = $("#arama").value.toLocaleLowerCase("tr");
@@ -85,6 +104,7 @@ async function baslat() {
 
     ilanlar = await yanit.json();
 
+    sayaciGuncelle();
     suz();
 
   } catch (hata) {
@@ -92,9 +112,43 @@ async function baslat() {
   }
 }
 
-// Filtre ve arama olayları.
+
 $("#alan").addEventListener("change", suz);
+
+
 $("#arama").addEventListener("input", suz);
 
-// Uygulamayı başlat.
+// İlan listesindeki düğmelere tek bir dinleyici ekler.
+$("#ilanlar").addEventListener("click", (olay) => {
+  const buton = olay.target.closest(".basvur");
+
+  if (!buton) return;
+
+  const kart = buton.closest("li");
+  const id = Number(kart.dataset.id);
+
+  if (basvuracaklarim.includes(id)) {
+    
+    basvuracaklarim = basvuracaklarim.filter(
+      (ilanId) => ilanId !== id
+    );
+  } else {
+    
+    basvuracaklarim.push(id);
+  }
+
+ 
+  localStorage.setItem(
+    "basvuracaklarim",
+    JSON.stringify(basvuracaklarim)
+  );
+
+  sayaciGuncelle();
+  suz();
+});
+
+
+sayaciGuncelle();
+
+
 baslat();
