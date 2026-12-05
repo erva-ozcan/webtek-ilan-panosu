@@ -26,10 +26,32 @@
         <section id="ilanlar-bolumu">
             <h2>Güncel İlanlar</h2>
 
-            <p id="durum" role="status"></p>
+            
+<p id="durum" role="status"></p>
 
-            <ul id="ilanlar">
-            </ul>
+<!-- Alan seçimi -->
+<label for="alan">İlan alanı:</label>
+<select id="alan">
+    <option value="">Tüm alanlar</option>
+    <option value="on-yuz">Ön yüz</option>
+    <option value="arka-uc">Arka uç</option>
+    <option value="veri">Veri</option>
+    <option value="sistem">Sistem</option>
+</select>
+
+<br><br>
+
+<!-- İlan arama -->
+<label for="arama">İlan ara:</label>
+<input
+    type="search"
+    id="arama"
+    placeholder="Pozisyon veya firma ara..."
+>
+
+<ul id="ilanlar">
+</ul>
+
         </section>
 
         <section id="basvuru-bolumu">
