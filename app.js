@@ -1,4 +1,7 @@
 
+
+import { ilanlariGetir } from "./veri.js";
+
 // app.js: İlanları yükler, filtreler ve başvurulacaklar listesini yönetir.
 
 const ADRES = "ilanlar.json";
@@ -63,6 +66,7 @@ function kart(ilan) {
   return li;
 }
 
+// İlanları ekrana çizer.
 function ciz(liste) {
   $("#ilanlar").replaceChildren(...liste.map(kart));
 
@@ -73,7 +77,7 @@ function ciz(liste) {
   }
 }
 
-
+// Alan ve arama filtrelerini birlikte uygular.
 function suz() {
   const alan = $("#alan").value;
   const arama = $("#arama").value.toLocaleLowerCase("tr");
@@ -91,18 +95,12 @@ function suz() {
   ciz(sonuc);
 }
 
-// İlanları JSON dosyasından yükler.
+// İlanları veri.js üzerinden yükler.
 async function baslat() {
   durum("yukleniyor", "İlanlar yükleniyor…");
 
   try {
-    const yanit = await fetch(ADRES);
-
-    if (!yanit.ok) {
-      throw new Error("HTTP " + yanit.status);
-    }
-
-    ilanlar = await yanit.json();
+    ilanlar = await ilanlariGetir(ADRES);
 
     sayaciGuncelle();
     suz();
@@ -112,10 +110,10 @@ async function baslat() {
   }
 }
 
-
+// Alan seçimi değiştiğinde filtreleme yapar.
 $("#alan").addEventListener("change", suz);
 
-
+// Arama kutusuna yazıldığında filtreleme yapar.
 $("#arama").addEventListener("input", suz);
 
 // İlan listesindeki düğmelere tek bir dinleyici ekler.
@@ -128,16 +126,14 @@ $("#ilanlar").addEventListener("click", (olay) => {
   const id = Number(kart.dataset.id);
 
   if (basvuracaklarim.includes(id)) {
-    
     basvuracaklarim = basvuracaklarim.filter(
       (ilanId) => ilanId !== id
     );
   } else {
-    
     basvuracaklarim.push(id);
   }
 
- 
+  // Güncel listeyi tarayıcı hafızasına kaydeder.
   localStorage.setItem(
     "basvuracaklarim",
     JSON.stringify(basvuracaklarim)
@@ -147,8 +143,8 @@ $("#ilanlar").addEventListener("click", (olay) => {
   suz();
 });
 
-
+// Sayacı başlangıçta günceller.
 sayaciGuncelle();
 
-
+// Uygulamayı başlat.
 baslat();
